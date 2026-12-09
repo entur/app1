@@ -41,6 +41,8 @@ jobs:
       contents: read
       id-token: write
     uses: entur/gha-docker/.github/workflows/build.yml@v1
+    with:
+      authenticate: false
 
   smoke-test:
     name: Smoke Test Image
