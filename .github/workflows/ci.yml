@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches-ignore:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+  docker-build:
+    name: Docker Build
+    needs: test
+    permissions:
+      contents: read
+      id-token: write
+    uses: entur/gha-docker/.github/workflows/build.yml@v1
+
+  smoke-test:
+    name: Smoke Test Image
+    needs: docker-build
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download image
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.docker-build.outputs.image_artifact }}
+          path: /tmp
+
+      - name: Run image and check /health
+        env:
+          IMAGE: ${{ needs.docker-build.outputs.image_artifact }}
+        run: |
+          docker load -i "/tmp/${IMAGE}.tar"
+          docker run -d --name app -p 8080:8080 -e BUCKET_NAME=ci-dummy "$IMAGE"
+          for i in $(seq 1 15); do
+            if curl -fsS http://localhost:8080/health; then exit 0; fi
+            sleep 1
+          done
+          docker logs app
+          exit 1
