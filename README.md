@@ -13,6 +13,8 @@ Copy this repository together with `app1-internal`, and name both after your app
 - `package.json` (`name`)
 - `package-lock.json` (`name`, in two places), or run `npm install` after changing `package.json`
 
+Also replace `@entur/team-plattform` in `CODEOWNERS` with your own team's GitHub handle, e.g. `@entur/team-x`.
+
 ## Running locally
 
 Requires Node.js 24 and Application Default Credentials with access to a bucket (`gcloud auth application-default login`).
