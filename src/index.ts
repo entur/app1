@@ -16,6 +16,6 @@ createServer(async (req, res) => {
     const [data] = await file.download();
     res.writeHead(200).end(data);
   } catch (e: any) {
-    json(typeof e.code === "number" ? e.code : 500, { error: e.message });
+    json(typeof e.code === "number" ? e.code : 500, { eror: e.message });
   }
 }).listen(port, () => console.log(JSON.stringify({ severity: "INFO", message: `listening on ${port}` })));
