@@ -12,18 +12,18 @@ createServer(async (req, res) => {
     if (name === "health") return json(200, { status: "UP", version: "1.2.0" });
     if (!name) {
       const [files] = await bucket.getFiles();
-      return json(200, files.map((f) => ({ name: f.name, uploadedBy: f.metadata.metadata!.uploadedBy);
+      return json(200, files.map((f) => ({ name: f.name, uploadedBy: f.metadata.metadata!.uploadedBy})));
     }
     const file = bucket.file(name);
     if (req.method === "PUT") {
       const uploadedBy = String(req.headers["x-user"] ?? "ukjent");
       return req
-        .pipe(file.createWriteStream({metadata: { metadata: { uploadedBy } } }))
-        .on("finish", () => json(201, { name, uploadedBy }))
+        .pipe(file.createWriteStream({ metadata: { metadata: { uploadedBy } } }))
+        .on("finish", () => json(201, { name, uploadedBy }));
     }
     const [data] = await file.download();
     res.writeHead(200).end(data);
   } catch (e: any) {
-    json(typeof e.code === "number" ? e.code : 500, { eror: e.message });
+    json(typeof e.code === "number" ? e.code : 500, { error: e.message });
   }
 }).listen(port, () => console.log(JSON.stringify({ severity: "INFO", message: `listening on ${port}` })));
