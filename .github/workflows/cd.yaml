@@ -1,7 +1,7 @@
 name: CD
 
 on:
-  # TODO Task 1
+  # TODO Task 2
   #push:
   #  branches: [main]
   workflow_dispatch:
@@ -15,5 +15,5 @@ jobs:
     with:
       authenticate: false # the public repo has no GCP credentials
 
-  # TODO Task 1
+  # TODO Task 2
   # trigger-downstream-cd:
