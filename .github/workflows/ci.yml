@@ -1,9 +1,6 @@
 name: CI
 
 on:
-  push:
-    branches-ignore:
-      - main
   pull_request:
   workflow_dispatch:
 
@@ -67,3 +64,6 @@ jobs:
           done
           docker logs app
           exit 1
+
+  # TODO Task 4
+  # trigger-downstream-cd:

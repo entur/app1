@@ -1,0 +1,19 @@
+name: CD
+
+on:
+  # TODO Task 1
+  #push:
+  #  branches: [main]
+  workflow_dispatch:
+
+jobs:
+  docker-build:
+    permissions:
+      contents: read
+      id-token: write # Same as in ci.yml
+    uses: entur/gha-docker/.github/workflows/build.yml@v1
+    with:
+      authenticate: false # the public repo has no GCP credentials
+
+  # TODO Task 1
+  # trigger-downstream-cd:
