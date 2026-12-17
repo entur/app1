@@ -9,10 +9,18 @@ createServer(async (req, res) => {
   const json = (status: number, body: unknown) =>
     res.writeHead(status, { "Content-Type": "application/json" }).end(JSON.stringify(body));
   try {
-    if (name === "health") return json(200, { status: "UP" });
-    if (!name) return json(200, (await bucket.getFiles())[0].map((f) => f.name));
+    if (name === "health") return json(200, { status: "UP", version: "1.2.0" });
+    if (!name) {
+      const [files] = await bucket.getFiles();
+      return json(200, files.map((f) => ({ name: f.name, uploadedBy: f.metadata.metadata!.uploadedBy})));
+    }
     const file = bucket.file(name);
-    if (req.method === "PUT") return req.pipe(file.createWriteStream()).on("finish", () => json(201, { name }));
+    if (req.method === "PUT") {
+      const uploadedBy = String(req.headers["x-user"] ?? "ukjent");
+      return req
+        .pipe(file.createWriteStream({ metadata: { metadata: { uploadedBy } } }))
+        .on("finish", () => json(201, { name, uploadedBy }));
+    }
     const [data] = await file.download();
     res.writeHead(200).end(data);
   } catch (e: any) {
