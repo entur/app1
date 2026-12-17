@@ -39,3 +39,7 @@ The service listens on port 8080 (override with `PORT`).
 npm run typecheck
 npm test
 ```
+
+## Licence
+
+EUPL v1.2, see [LICENCE.md](LICENCE.md).
